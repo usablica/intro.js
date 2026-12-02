@@ -11,7 +11,15 @@ import type {
   Rect,
 } from "@floating-ui/core";
 
-export { arrow, flip, offset, shift, size } from "@floating-ui/core";
+export {
+  arrow,
+  detectOverflow,
+  flip,
+  offset,
+  shift,
+  size,
+} from "@floating-ui/core";
+export type { Middleware } from "@floating-ui/core";
 
 const px = (value: string) =>
   value.endsWith("px") ? parseFloat(value) : Number.NaN;
