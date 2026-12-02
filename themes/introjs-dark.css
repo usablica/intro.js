@@ -124,6 +124,7 @@ tr.introjs-showElement > th {
   /* the title, the text and the header take their colours from these */
   --introjs-color: #fff;
   --introjs-bg: #434A54;
+  --introjs-arrow-color: #434A54;
   -webkit-transition: opacity 0.1s ease-out;
      -moz-transition: opacity 0.1s ease-out;
       -ms-transition: opacity 0.1s ease-out;
@@ -134,11 +135,20 @@ tr.introjs-showElement > th {
 .introjs-tooltipbuttons {
   text-align: right;
   position:relative;
-  bottom:-44px;
-  margin-left:-10px;
-  margin-right:-10px;
+  /* the bar along the bottom of the tooltip, from edge to edge (it used to
+     be pushed 44px down, out of the tooltip and over the target) */
+  margin:10px -10px -10px;
   padding:5px;
+  /* hold the floating buttons */
+  display:flow-root;
   background:#656D78;
+}
+
+/* below the tooltip the arrow comes out of the bar of buttons */
+.introjs-tooltip .introjs-arrow.bottom,
+.introjs-tooltip .introjs-arrow.bottom-middle,
+.introjs-tooltip .introjs-arrow.bottom-right {
+  border-top-color:#656D78;
 }
 
 /*
