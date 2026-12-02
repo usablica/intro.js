@@ -1,4 +1,13 @@
-import { arrow, computePosition, flip, offset, shift, size } from "./floating";
+import {
+  arrow,
+  computePosition,
+  detectOverflow,
+  flip,
+  offset,
+  shift,
+  size,
+} from "./floating";
+import type { Middleware } from "./floating";
 
 type Side = "top" | "bottom" | "left" | "right";
 type Placement = Side | `${Side}-start` | `${Side}-end`;
@@ -9,6 +18,42 @@ import type { TooltipPosition } from "./tooltipPosition";
 const GAP = 10;
 // keep the tooltip this far from the edges of the viewport
 const VIEWPORT_PADDING = 10;
+// the narrowest tooltip (with its padding) worth keeping on a side to the
+// left or right of the target when autoPosition is off
+const MIN_SIDE_WIDTH = 150;
+
+/**
+ * With autoPosition off the tooltip stays on the side it was given, except a
+ * side to the left or right of the target without room for even a narrow
+ * tooltip (the target at the edge of the screen, or as wide as it): there it
+ * would be squeezed to nothing or end up off the screen, so it goes where
+ * `fallback` (the flip() of autoPosition) puts it.
+ */
+const flipWhenNoRoom = (fallback: Middleware): Middleware => ({
+  // flip() keeps its state under its name
+  name: fallback.name,
+  options: fallback.options,
+  async fn(state) {
+    // once flip() took over (it may also come back to this side, when no
+    // side has room), it goes on as usual
+    if (
+      state.middlewareData[fallback.name] ||
+      state.placement !== state.initialPlacement
+    ) {
+      return fallback.fn(state);
+    }
+
+    const side = state.placement.split("-")[0];
+    if (side !== "left" && side !== "right") return {};
+
+    // the room on the side: the tooltip as wide as it is now, minus what of
+    // it is outside the viewport
+    const overflow = await detectOverflow(state, { padding: VIEWPORT_PADDING });
+    const room = state.rects.floating.width - Math.max(0, overflow[side]);
+
+    return room >= MIN_SIDE_WIDTH ? {} : fallback.fn(state);
+  },
+});
 
 export const toPlacement = (position: TooltipPosition): Placement => {
   switch (position) {
@@ -70,23 +115,22 @@ export const placeTooltip = (
   const [, alignment] = placement.split("-");
   let available: number | undefined;
 
+  const sideFlip = flip({
+    padding: VIEWPORT_PADDING,
+    // only change the side when the tooltip doesn't fit on it;
+    // shift() handles overflow along the side
+    crossAxis: false,
+    // keep the requested alignment on the fallback sides
+    fallbackPlacements: positionPrecedence
+      .map((p) => p.split("-")[0])
+      .map((side) => (alignment ? `${side}-${alignment}` : side) as Placement),
+  });
+
   return computePosition(reference, tooltip, {
     placement,
     middleware: [
       offset(GAP),
-      autoPosition &&
-        flip({
-          padding: VIEWPORT_PADDING,
-          // only change the side when the tooltip doesn't fit on it;
-          // shift() handles overflow along the side
-          crossAxis: false,
-          // keep the requested alignment on the fallback sides
-          fallbackPlacements: positionPrecedence
-            .map((p) => p.split("-")[0])
-            .map(
-              (side) => (alignment ? `${side}-${alignment}` : side) as Placement
-            ),
-        }),
+      autoPosition ? sideFlip : flipWhenNoRoom(sideFlip),
       shift({ padding: VIEWPORT_PADDING }),
       size({
         padding: VIEWPORT_PADDING,

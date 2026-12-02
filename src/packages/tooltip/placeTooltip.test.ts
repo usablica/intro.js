@@ -110,6 +110,71 @@ describe("placeTooltip", () => {
     expect(result.position).toBe("bottom");
   });
 
+  test.each([
+    // 220 - 10 gap - 10 padding: 200px of room on the left
+    ["left", 220, "left"],
+    // 1000 - 680 - 100 - 10 - 10: 200px of room on the right
+    ["right", 680, "right"],
+  ] as const)(
+    "keeps the side %s with room on it when autoPosition is false",
+    async (position, left, expected) => {
+      const { reference, tooltip, arrow } = setup({ left, top: 300 });
+
+      const result = await placeTooltip(
+        reference,
+        tooltip,
+        arrow,
+        position,
+        false,
+        precedence
+      );
+
+      expect(result.position).toBe(expected);
+    }
+  );
+
+  test.each([
+    // the target at the left edge: no room on its left at all
+    ["left", 0],
+    // only 100px of room on the left
+    ["left", 120],
+    // the target at the right edge
+    ["right", 900],
+  ] as const)(
+    "leaves the side %s without room for a tooltip even when autoPosition is false",
+    async (position, left) => {
+      const { reference, tooltip, arrow } = setup({ left, top: 300 });
+
+      const result = await placeTooltip(
+        reference,
+        tooltip,
+        arrow,
+        position,
+        false,
+        precedence
+      );
+
+      // the first side of the precedence with room
+      expect(result.position).toBe("bottom");
+    }
+  );
+
+  test("keeps the side below without room when autoPosition is false", async () => {
+    // the page can scroll to a tooltip below the screen: no reason to move it
+    const { reference, tooltip, arrow } = setup({ left: 300, top: 760 });
+
+    const result = await placeTooltip(
+      reference,
+      tooltip,
+      arrow,
+      "bottom",
+      false,
+      precedence
+    );
+
+    expect(result.position).toBe("bottom");
+  });
+
   test("shifts the tooltip into the viewport and moves the arrow to the target", async () => {
     // the reference ends 10px before the right edge of the viewport
     const { reference, tooltip, arrow } = setup({ left: 890, top: 100 });
