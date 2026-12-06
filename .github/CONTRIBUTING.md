@@ -27,7 +27,7 @@ Fork, then clone the repo:
 
     git clone git@github.com:your-username/intro.js.git
 
-Make your changes and push to your fork and [submit a pull request][pr].
+Make your changes, push to your fork, and [submit a pull request][pr].
 
 [pr]: https://github.com/usablica/intro.js/compare
 
