@@ -418,7 +418,7 @@ const bind = <T>(f: Function, dom?: T | undefined): T => {
 };
 
 /**
- * Derives a State<T> based on a function and optional paremeters.
+ * Derives a State<T> based on a function and optional parameters.
  *
  * @template T - The type of value returned by the derivation function.
  * @param {() => T} f - The derivation that computes the value.
