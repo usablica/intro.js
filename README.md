@@ -18,7 +18,7 @@
 - **Self-hosted.** Tours run entirely in your app. No third-party service, no tracking script, no user data leaves your servers.
 - **No runtime dependencies.** Plain JavaScript that works with any framework, or none.
 - **Tours and hints.** Step-by-step walkthroughs with `introJs.tour()` and contextual hints with `introJs.hint()`.
-- **Analytics-ready.** Send tour events (start, step, skip, complete, exit) to Google Analytics, Mixpanel or Segment with `tour.onEvent()` and see where users drop off. See the [analytics guide](docs/analytics.md).
+- **Analytics-ready.** Send tour events (start, step, skip, complete, exit) to Google Analytics, Mixpanel, or Segment with `tour.onEvent()` and see where users drop off. See the [analytics guide](docs/analytics.md).
 - **Themes.** Built-in `dark`, `light`, `auto`, `modern`, `flattener`, `nassim`, `nazanin` and `royal` themes, plus your own. See the [theme guide](docs/theme-usage.md).
 - **Localization.** 13 built-in languages (English, Spanish, French, German, Persian, Arabic, Russian, Chinese, Portuguese, Italian, Japanese, Turkish and Korean). The browser's language is picked automatically, or set one with the `language` option.
 - **RTL support** and **TypeScript** source.
@@ -128,7 +128,7 @@ Intro.js is dual-licensed.
 
 ### Commercial license
 
-To use Intro.js in a commercial website, application, theme or plugin without releasing your source code, buy a commercial license at [introjs.com](https://introjs.com/#commercial).
+to use Intro.js in a commercial website, application, theme, or plugin without releasing your source code, buy a commercial license at [introjs.com](https://introjs.com/#commercial).
 
 ### Open-source license
 
