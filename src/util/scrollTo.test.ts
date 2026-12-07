@@ -98,11 +98,9 @@ describe("scrollTo", () => {
     });
 
     test("doesn't scroll the top of a tall tooltip off the screen", () => {
-      // 300px tall on a 200px tall visible part
-      Object.defineProperty(window, "visualViewport", {
-        value: { offsetLeft: 248, offsetTop: 0, width: 393, height: 200 },
-        configurable: true,
-      });
+      // 300px tall on a 200px tall visible part (change the viewport in
+      // place: on Node 18 jsdom keeps the first visualViewport defined)
+      Object.assign(window.visualViewport!, { height: 200 });
       tooltipLayer.getBoundingClientRect = () =>
         new DOMRect(300, 100, 200, 300);
 
