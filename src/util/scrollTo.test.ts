@@ -86,6 +86,46 @@ describe("scrollTo", () => {
       });
     });
 
+    test("scrolls the rest of the way when scrollIntoView() stops behind a toolbar", () => {
+      // Safari on iOS: the page goes on under the toolbar, so scrollIntoView()
+      // leaves the tooltip ending at 860, below the visible part (800)
+      placeVertically(tooltipLayer, 710);
+
+      scrollTooltipIntoView(true, "element", 30, tooltipLayer);
+
+      // its bottom 30px above the end of the visible part: 860 - 770
+      expect(window.scrollBy).toHaveBeenCalledWith(0, 90);
+    });
+
+    test("doesn't scroll the top of a tall tooltip off the screen", () => {
+      // 300px tall on a 200px tall visible part
+      Object.defineProperty(window, "visualViewport", {
+        value: { offsetLeft: 248, offsetTop: 0, width: 393, height: 200 },
+        configurable: true,
+      });
+      tooltipLayer.getBoundingClientRect = () =>
+        new DOMRect(300, 100, 200, 300);
+
+      scrollTooltipIntoView(true, "element", 30, tooltipLayer);
+
+      // only until its top is 30px below the top of the screen
+      expect(window.scrollBy).toHaveBeenCalledWith(0, 70);
+    });
+
+    test("doesn't scroll more when scrollIntoView() brought it into view", () => {
+      let top = 700;
+      tooltipLayer.getBoundingClientRect = () =>
+        new DOMRect(300, top, 200, 150);
+      tooltipLayer.scrollIntoView = jest.fn(() => {
+        top = 620;
+      });
+
+      scrollTooltipIntoView(true, "element", 30, tooltipLayer);
+
+      expect(tooltipLayer.scrollIntoView).toHaveBeenCalled();
+      expect(window.scrollBy).not.toHaveBeenCalled();
+    });
+
     test("scrolls a tooltip above the screen into view", () => {
       placeVertically(tooltipLayer, -40);
 
