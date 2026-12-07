@@ -60,7 +60,9 @@ tr.introjs-showElement > th {
 }
 
 .introjs-arrow {
-  border: 5px solid #434A54;
+  /* only the side that points at the target is coloured (each side sets it,
+     the newer ones through --introjs-arrow-color) */
+  border: 5px solid transparent;
   content:'';
   position: absolute;
 }
