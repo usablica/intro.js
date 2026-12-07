@@ -164,13 +164,19 @@ export const placeTooltip = (
     const shifted =
       !!middlewareData.shift &&
       (middlewareData.shift.x !== 0 || middlewareData.shift.y !== 0);
+    const position = toPosition(finalPlacement as Placement);
+    // a side of the precedence keeps the alignment that was asked for, but
+    // left and right only come aligned to the top in intro.js: centred or
+    // aligned to the bottom there, the CSS of the arrow would point at the
+    // top of the target
+    const ownArrow = shifted || toPlacement(position) !== finalPlacement;
 
     return {
       x,
       y,
-      position: toPosition(finalPlacement as Placement),
-      arrowX: shifted ? middlewareData.arrow?.x : undefined,
-      arrowY: shifted ? middlewareData.arrow?.y : undefined,
+      position,
+      arrowX: ownArrow ? middlewareData.arrow?.x : undefined,
+      arrowY: ownArrow ? middlewareData.arrow?.y : undefined,
       availableWidth: available,
     };
   });
