@@ -60,7 +60,9 @@ tr.introjs-showElement > th {
 }
 
 .introjs-arrow {
-  border: 5px solid #434A54;
+  /* only the side that points at the target is coloured (each side sets it,
+     the newer ones through --introjs-arrow-color) */
+  border: 5px solid transparent;
   content:'';
   position: absolute;
 }
@@ -142,6 +144,9 @@ tr.introjs-showElement > th {
   /* hold the floating buttons */
   display:flow-root;
   background:#656D78;
+  /* round off with the bottom corners of the tooltip */
+  border-bottom-left-radius:inherit;
+  border-bottom-right-radius:inherit;
 }
 
 /* below the tooltip the arrow comes out of the bar of buttons */
