@@ -139,4 +139,33 @@ function scrollIntoViewIfNeeded(
   // the element is already visible
   element.scrollIntoView({ block: "nearest", inline: "nearest" });
   element.style.scrollMargin = scrollMargin;
+
+  // scrolling doesn't move an element fixed to the screen
+  if (
+    !vertically ||
+    !viewport ||
+    getComputedStyle(element).position === "fixed"
+  ) {
+    return;
+  }
+
+  // Safari on iOS lays the page out under its toolbars, so scrollIntoView()
+  // takes the element only as far as the edge of that larger box: behind
+  // the toolbar at the bottom. Scroll the rest of the way into the part of
+  // the page the user sees, without taking the top of the element off it
+  const after = element.getBoundingClientRect();
+  const visibleTop = viewport.offsetTop + padding;
+  const visibleBottom = viewport.offsetTop + viewport.height - padding;
+
+  if (after.bottom > visibleBottom) {
+    window.scrollBy(
+      0,
+      Math.max(
+        0,
+        Math.min(after.bottom - visibleBottom, after.top - visibleTop)
+      )
+    );
+  } else if (after.top < visibleTop) {
+    window.scrollBy(0, after.top - visibleTop);
+  }
 }
