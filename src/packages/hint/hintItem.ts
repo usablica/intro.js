@@ -78,7 +78,7 @@ export const fetchHintItems = (hint: Hint) => {
       }
 
       const hintText = element.getAttribute(dataHintAttribute);
-      if (!hintText) return;
+      if (!hintText) continue;
 
       hint.addHint({
         element: element,
