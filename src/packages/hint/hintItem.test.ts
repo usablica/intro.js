@@ -1,3 +1,5 @@
+import { Hint } from "./hint";
+
 describe("hintAnimation logic", () => {
   const dataHintAnimationAttribute = "data-hint-animation";
 
@@ -46,5 +48,33 @@ describe("hintAnimation logic", () => {
     const result = getHintAnimation(element, hint);
 
     expect(result).toBe(false);
+  });
+});
+
+describe("fetchHintItems from data-hint attributes", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  test("an element with an empty data-hint does not drop the hints after it", async () => {
+    document.body.innerHTML = `
+      <div id="root">
+        <div id="a" data-hint="A">A</div>
+        <div id="b" data-hint="">B</div>
+        <div id="c" data-hint="C">C</div>
+      </div>`;
+    const target = document.getElementById("root") as HTMLElement;
+
+    const hint = new Hint(target);
+    await hint.render();
+
+    const items = hint.getHints();
+    expect(items.map((item) => item.hint)).toEqual(["A", "C"]);
+    expect(items.map((item) => (item.element as HTMLElement).id)).toEqual([
+      "a",
+      "c",
+    ]);
+    expect(document.querySelectorAll(".introjs-hint").length).toBe(2);
+    await hint.destroy();
   });
 });
