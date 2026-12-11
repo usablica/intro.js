@@ -196,6 +196,28 @@ describe("placeTooltip", () => {
     expect(result.arrowX).toBe(245);
   });
 
+  test("points the arrow at the target on a side it is centred on", async () => {
+    const { reference, tooltip, arrow } = setup({ left: 300, top: 120 });
+    // a phone on its side: no room for the tooltip above or below
+    setSize(document.documentElement, "clientHeight", 300);
+
+    const result = await placeTooltip(
+      reference,
+      tooltip,
+      arrow,
+      "bottom-middle-aligned",
+      true,
+      precedence
+    );
+
+    // to the right, centred on the reference (not aligned to its top, as
+    // the CSS of a tooltip on the right puts the arrow)
+    expect(result.position).toBe("right");
+    expect(result.y).toBe(20 - 75);
+    // the arrow points at the middle of the reference: 75 - 5
+    expect(result.arrowY).toBe(70);
+  });
+
   test("reports the width available on the side of the tooltip", async () => {
     const { reference, tooltip, arrow } = setup({ left: 300, top: 100 });
 
