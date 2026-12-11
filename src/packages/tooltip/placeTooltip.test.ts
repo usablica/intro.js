@@ -218,6 +218,98 @@ describe("placeTooltip", () => {
     expect(result.arrowY).toBe(70);
   });
 
+  describe("a target taller than the screen of a phone", () => {
+    // 320x568, with a 120px wide target from above the screen to below it:
+    // 80px of room on either side
+    const setupTall = (area: number) => {
+      const { reference, tooltip, arrow } = setup({ left: 100, top: -100 });
+      setSize(document.documentElement, "clientWidth", 320);
+      setSize(document.documentElement, "clientHeight", 568);
+      reference.style.width = "120px";
+      reference.style.height = "1200px";
+
+      // the text wraps: the narrower the tooltip, the taller it is
+      const width = () =>
+        Math.min(
+          300,
+          parseFloat(
+            tooltip.style.getPropertyValue(
+              "--introjs-tooltip-available-width"
+            ) || "300"
+          )
+        );
+      Object.defineProperty(tooltip, "offsetWidth", {
+        get: width,
+        configurable: true,
+      });
+      Object.defineProperty(tooltip, "offsetHeight", {
+        get: () => area / width(),
+        configurable: true,
+      });
+
+      return { reference, tooltip, arrow };
+    };
+
+    test("shows the tooltip over the target when it can't be read beside it", async () => {
+      // 300x150 at full width, 80x562 beside the target
+      const { reference, tooltip, arrow } = setupTall(45000);
+
+      const result = await placeTooltip(
+        reference,
+        tooltip,
+        arrow,
+        "bottom",
+        true,
+        precedence
+      );
+
+      expect(result.position).toBe("floating");
+      expect(result.arrowX).toBeUndefined();
+      expect(result.arrowY).toBeUndefined();
+      expect(result.availableWidth).toBe(300);
+      // 10px from the left of the screen: 100 + x = 10
+      expect(result.x).toBe(-90);
+      // 10px above the bottom of the screen: -100 + y + 150 = 558
+      expect(result.y).toBe(508);
+    });
+
+    test("shows it over the target with autoPosition off as well", async () => {
+      const { reference, tooltip, arrow } = setupTall(45000);
+
+      const result = await placeTooltip(
+        reference,
+        tooltip,
+        arrow,
+        "right",
+        false,
+        precedence
+      );
+
+      expect(result.position).toBe("floating");
+    });
+
+    test("keeps it beside the target when it doesn't fit over it either", async () => {
+      // 300x600 at full width: taller than the screen anyway
+      const { reference, tooltip, arrow } = setupTall(180000);
+
+      const result = await placeTooltip(
+        reference,
+        tooltip,
+        arrow,
+        "right",
+        true,
+        precedence
+      );
+
+      expect(result.position).toBe("right");
+      // the width of the side again, not the one tried over the target
+      expect(result.availableWidth).toBe(80);
+      expect(
+        tooltip.style.getPropertyValue("--introjs-tooltip-available-width")
+      ).toBe("80px");
+    });
+  });
+
   test("reports the width available on the side of the tooltip", async () => {
     const { reference, tooltip, arrow } = setup({ left: 300, top: 100 });
 
