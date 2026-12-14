@@ -99,11 +99,61 @@ export type PlaceTooltipResult = {
   availableWidth?: number;
 };
 
+const AVAILABLE_WIDTH = "--introjs-tooltip-available-width";
+
+/**
+ * Tells the CSS how wide the tooltip can be where it is placed (the CSS
+ * clamps its max-width to it), and calls `report` with that width
+ */
+const fitWidth = (report: (width: number) => void) =>
+  size({
+    padding: VIEWPORT_PADDING,
+    apply({ availableWidth, elements }) {
+      const floating = elements.floating as HTMLElement;
+      // the CSS clamps the width of the content box: themes with
+      // box-sizing: content-box add their padding and border to it
+      const style = getComputedStyle(floating);
+      const extra =
+        style.boxSizing === "border-box"
+          ? 0
+          : [
+              style.paddingLeft,
+              style.paddingRight,
+              style.borderLeftWidth,
+              style.borderRightWidth,
+            ].reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
+
+      const available = Math.max(0, availableWidth - extra);
+      // set it right away, so the tooltip is measured and placed again
+      // with its new size; the Tooltip keeps it in its style afterwards
+      floating.style.setProperty(AVAILABLE_WIDTH, `${available}px`);
+      report(available);
+    },
+  });
+
+/**
+ * How far the tooltip sticks out of the viewport where it ended up, as
+ * middlewareData.overflow
+ */
+const measureOverflow: Middleware = {
+  name: "overflow",
+  async fn(state) {
+    return {
+      data: await detectOverflow(state, { padding: VIEWPORT_PADDING }),
+    };
+  },
+};
+
+type Overflow = { top: number; bottom: number };
+
+const sticksOutVertically = (overflow?: Overflow) =>
+  !!overflow && (overflow.top > 0.5 || overflow.bottom > 0.5);
+
 /**
  * Computes where the tooltip goes next to its reference element. Our own
  * types only, so nothing from @floating-ui leaks into the published .d.ts
  */
-export const placeTooltip = (
+export const placeTooltip = async (
   reference: HTMLElement,
   tooltip: HTMLElement,
   arrowElement: HTMLElement,
@@ -126,58 +176,78 @@ export const placeTooltip = (
       .map((side) => (alignment ? `${side}-${alignment}` : side) as Placement),
   });
 
-  return computePosition(reference, tooltip, {
+  const {
+    x,
+    y,
+    placement: finalPlacement,
+    middlewareData,
+  } = await computePosition(reference, tooltip, {
     placement,
     middleware: [
       offset(GAP),
       autoPosition ? sideFlip : flipWhenNoRoom(sideFlip),
       shift({ padding: VIEWPORT_PADDING }),
-      size({
-        padding: VIEWPORT_PADDING,
-        apply({ availableWidth, elements }) {
-          const floating = elements.floating as HTMLElement;
-          // the CSS clamps the width of the content box: themes with
-          // box-sizing: content-box add their padding and border to it
-          const style = getComputedStyle(floating);
-          const extra =
-            style.boxSizing === "border-box"
-              ? 0
-              : [
-                  style.paddingLeft,
-                  style.paddingRight,
-                  style.borderLeftWidth,
-                  style.borderRightWidth,
-                ].reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
-
-          available = Math.max(0, availableWidth - extra);
-          // set it right away, so the tooltip is measured and placed again
-          // with its new size; the Tooltip keeps it in its style afterwards
-          floating.style.setProperty(
-            "--introjs-tooltip-available-width",
-            `${available}px`
-          );
-        },
-      }),
+      fitWidth((width) => (available = width)),
       arrow({ element: arrowElement, padding: GAP }),
+      measureOverflow,
     ],
-  }).then(({ x, y, placement: finalPlacement, middlewareData }) => {
-    const shifted =
-      !!middlewareData.shift &&
-      (middlewareData.shift.x !== 0 || middlewareData.shift.y !== 0);
-    const position = toPosition(finalPlacement as Placement);
-    // a side of the precedence keeps the alignment that was asked for, but
-    // left and right only come aligned to the top in intro.js: centred or
-    // aligned to the bottom there, the CSS of the arrow would point at the
-    // top of the target
-    const ownArrow = shifted || toPlacement(position) !== finalPlacement;
-
-    return {
-      x,
-      y,
-      position,
-      arrowX: ownArrow ? middlewareData.arrow?.x : undefined,
-      arrowY: ownArrow ? middlewareData.arrow?.y : undefined,
-      availableWidth: available,
-    };
   });
+
+  const side = finalPlacement.split("-")[0];
+
+  // No side has room when the target fills the screen (a target taller than
+  // the screen with only a narrow strip beside it on a phone): squeezed into
+  // that strip, the tooltip becomes a column of a word per line, taller than
+  // the screen. Then show it over the target, at the bottom of the part of
+  // the page on the screen, as long as it can be read in full there
+  if (
+    (side === "left" || side === "right") &&
+    sticksOutVertically(middlewareData.overflow as Overflow | undefined)
+  ) {
+    let overAvailable: number | undefined;
+    const over = await computePosition(reference, tooltip, {
+      placement: "bottom",
+      middleware: [
+        offset(GAP),
+        // across the side as well: into the screen, over the target
+        shift({ padding: VIEWPORT_PADDING, crossAxis: true }),
+        fitWidth((width) => (overAvailable = width)),
+        measureOverflow,
+      ],
+    });
+
+    if (!sticksOutVertically(over.middlewareData.overflow as Overflow)) {
+      return {
+        x: over.x,
+        y: over.y,
+        // not next to the target: no arrow
+        position: "floating",
+        availableWidth: overAvailable,
+      };
+    }
+
+    // it doesn't fit there either: keep it beside the target
+    if (available !== undefined) {
+      tooltip.style.setProperty(AVAILABLE_WIDTH, `${available}px`);
+    }
+  }
+
+  const shifted =
+    !!middlewareData.shift &&
+    (middlewareData.shift.x !== 0 || middlewareData.shift.y !== 0);
+  const finalPosition = toPosition(finalPlacement as Placement);
+  // a side of the precedence keeps the alignment that was asked for, but
+  // left and right only come aligned to the top in intro.js: centred or
+  // aligned to the bottom there, the CSS of the arrow would point at the
+  // top of the target
+  const ownArrow = shifted || toPlacement(finalPosition) !== finalPlacement;
+
+  return {
+    x,
+    y,
+    position: finalPosition,
+    arrowX: ownArrow ? middlewareData.arrow?.x : undefined,
+    arrowY: ownArrow ? middlewareData.arrow?.y : undefined,
+    availableWidth: available,
+  };
 };
