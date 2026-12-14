@@ -60,7 +60,9 @@ tr.introjs-showElement > th {
 }
 
 .introjs-arrow {
-  border: 5px solid #434A54;
+  /* only the side that points at the target is coloured (each side sets it,
+     the newer ones through --introjs-arrow-color) */
+  border: 5px solid transparent;
   content:'';
   position: absolute;
 }
@@ -116,11 +118,15 @@ tr.introjs-showElement > th {
   position: absolute;
   padding: 10px;
   background-color: #434A54;
-  min-width: 200px;
+  min-width: min(200px, var(--introjs-tooltip-available-width, 200px));
   padding-top:30px;
 
-  max-width: 300px;
+  max-width: min(300px, var(--introjs-tooltip-available-width, 300px));
   color:#fff;
+  /* the title, the text and the header take their colours from these */
+  --introjs-color: #fff;
+  --introjs-bg: #434A54;
+  --introjs-arrow-color: #434A54;
   -webkit-transition: opacity 0.1s ease-out;
      -moz-transition: opacity 0.1s ease-out;
       -ms-transition: opacity 0.1s ease-out;
@@ -131,11 +137,23 @@ tr.introjs-showElement > th {
 .introjs-tooltipbuttons {
   text-align: right;
   position:relative;
-  bottom:-44px;
-  margin-left:-10px;
-  margin-right:-10px;
+  /* the bar along the bottom of the tooltip, from edge to edge (it used to
+     be pushed 44px down, out of the tooltip and over the target) */
+  margin:10px -10px -10px;
   padding:5px;
+  /* hold the floating buttons */
+  display:flow-root;
   background:#656D78;
+  /* round off with the bottom corners of the tooltip */
+  border-bottom-left-radius:inherit;
+  border-bottom-right-radius:inherit;
+}
+
+/* below the tooltip the arrow comes out of the bar of buttons */
+.introjs-tooltip .introjs-arrow.bottom,
+.introjs-tooltip .introjs-arrow.bottom-middle,
+.introjs-tooltip .introjs-arrow.bottom-right {
+  border-top-color:#656D78;
 }
 
 /*
@@ -240,4 +258,8 @@ tr.introjs-showElement > th {
   width: 0;
   left: 50%;
   top: 50%;
+}
+
+.introjs-tooltip .introjs-dontShowAgain label {
+  color: #fff;
 }
