@@ -226,3 +226,50 @@
   background-color: #2980b9;
   height: 100%;
 }
+
+/* On a phone the 220px kept free for the buttons left the text a narrow
+   column and the bar half the height of the screen: there the text takes
+   the width of the bar, the close button its top corner and the buttons a
+   row below the text. Logical sides, so the same rules hold right to left */
+@media (max-width: 480px) {
+  .introjs-tooltip {
+    padding: 12px 16px;
+  }
+
+  .introjs-tooltip-title,
+  .introjs-tooltip-header-notitle + .introjs-tooltiptext {
+    padding-inline-start: 0;
+    padding-inline-end: 28px;
+  }
+
+  /* the title is as wide as the bar: room for the close button inside it */
+  .introjs-tooltip-title {
+    box-sizing: border-box;
+  }
+
+  .introjs-skipbutton {
+    top: 3px;
+    inset-inline-start: auto;
+    inset-inline-end: 3px;
+    transform: none;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+  }
+
+  .introjs-tooltipbuttons {
+    position: static;
+    transform: none;
+    margin-top: 10px;
+    text-align: end;
+  }
+
+  /* at the start of the row of buttons, level with them */
+  .introjs-bullets {
+    padding: 0;
+    line-height: 0;
+    inset-inline-start: 16px;
+    inset-inline-end: auto;
+    bottom: 19px;
+  }
+}
