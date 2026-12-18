@@ -7,6 +7,10 @@ Object.defineProperty(global, "navigator", {
 });
 
 describe("getDefaultTourOptions", () => {
+  it("should hide bullets by default", () => {
+    expect(getDefaultTourOptions().showBullets).toBe(false);
+  });
+
   it("should default the theme to light, not auto", () => {
     expect(getDefaultTourOptions().theme).toBe("light");
   });

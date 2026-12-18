@@ -8,6 +8,7 @@ context("Modal", () => {
       win.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               intro: "step one",
@@ -42,6 +43,7 @@ context("Modal", () => {
       win.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               element: "#main-section",
@@ -135,6 +137,7 @@ context("Modal", () => {
       cy.viewport("macbook-13");
 
       const instance = win.introJs.tour().setOptions({
+        showBullets: true,
         tooltipClass: "tour-tooltip",
         steps: [
           {

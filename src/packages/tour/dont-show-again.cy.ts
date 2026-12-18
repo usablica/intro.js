@@ -9,6 +9,7 @@ context("Don't show again checkbox", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           dontShowAgain: true,
           steps: [
             {
@@ -37,6 +38,7 @@ context("Don't show again checkbox", () => {
   it("should not display the tour if checkbox is clicked", () => {
     cy.window().then((window) => {
       const instance = window.introJs.tour().setOptions({
+        showBullets: true,
         dontShowAgain: true,
         steps: [
           {
