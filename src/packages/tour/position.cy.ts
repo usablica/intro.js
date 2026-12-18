@@ -42,7 +42,7 @@ context("Intro.js tooltip position with scrollable container", () => {
     cy.window().then((win) => {
       cy.compareSnapshot("scrollable-first-step");
 
-      win.introJs.tour().start();
+      win.introJs.tour().setOption("showBullets", true).start();
       cy.wait(500);
       cy.compareSnapshot("scrollable-second-step");
 

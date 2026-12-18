@@ -4,6 +4,7 @@ context("Navigation", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               intro: "step one",

@@ -8,6 +8,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               intro: "step one",
@@ -42,6 +43,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             { intro: "step one" },
             {
@@ -80,6 +82,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           disableInteraction: true,
           steps: [
             {
@@ -107,6 +110,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               element: "#clickable-relative-button",
@@ -141,6 +145,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               element: "#clickable-relative-button",
@@ -168,6 +173,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               element: "#clickable-absolute-button",
@@ -202,6 +208,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               element: "#clickable-absolute-button",
@@ -231,6 +238,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               element: "#fixed",
@@ -259,6 +267,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               element: "#fixed",
@@ -287,6 +296,7 @@ context("Highlight", () => {
       window.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           steps: [
             {
               element: "#fixed-parent",
