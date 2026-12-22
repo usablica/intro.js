@@ -8,6 +8,7 @@ context("ProgressBar", () => {
       win.introJs
         .tour()
         .setOptions({
+          showBullets: true,
           showProgress: true,
           steps: [
             {

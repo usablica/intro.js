@@ -115,7 +115,7 @@ export function getDefaultTourOptions(translator?: Translator): TourOptions {
     ),
     keyboardNavigation: true,
     showButtons: true,
-    showBullets: true,
+    showBullets: false,
     showProgress: false,
     scrollToElement: true,
     scrollTo: "element",

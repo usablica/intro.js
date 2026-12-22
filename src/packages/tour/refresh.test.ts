@@ -24,8 +24,23 @@ describe("refresh", () => {
     await sleep(waitMsForExitTransition);
   });
 
+  test("should hide bullets unless explicitly enabled", async () => {
+    mockTour.addStep({ intro: "first" });
+    await mockTour.start();
+    await sleep(waitMsForDerivations);
+
+    expect(document.querySelector(".introjs-bullets")).toBeNull();
+
+    mockTour.setOption("showBullets", true);
+    mockTour.refresh(true);
+    await sleep(waitMsForDerivations);
+
+    expect(document.querySelectorAll(".introjs-bullets ul li")).toHaveLength(1);
+  });
+
   test("should not refetch the steps when refreshStep is false", async () => {
     // Arrange
+    mockTour.setOption("showBullets", true);
     mockTour.addStep({
       intro: "first",
     });
@@ -55,6 +70,7 @@ describe("refresh", () => {
 
   test("should fetch the steps when refreshStep is true", async () => {
     // Arrange
+    mockTour.setOption("showBullets", true);
     mockTour.addStep({
       intro: "first",
     });
