@@ -75,11 +75,8 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
           PREV_TAG="${{ steps.detect.outputs.prev_tag }}"
-          if [ -n "$PREV_TAG" ]; then
-            CHANGELOG=$(npx lerna-changelog --from "$PREV_TAG" --to HEAD)
-          else
-            CHANGELOG=$(npx lerna-changelog)
-          fi
+          # lerna-changelog, skipping pull requests GitHub no longer has
+          CHANGELOG=$(node bin/changelog.js "$PREV_TAG" HEAD)
           echo "$CHANGELOG" > /tmp/changelog_entry.md
 
           git checkout -b "release/v$VERSION"
