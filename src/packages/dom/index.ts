@@ -214,12 +214,6 @@ let _undefined: undefined;
 const _object = Object;
 
 /**
- * Alias for the keyword `document`. This is used to reduce bundle size during
- * minification.
- */
-const _document = document;
-
-/**
  * A constant function returning the prototype of an object.
  */
 const protoOf = _object.getPrototypeOf;
@@ -405,7 +399,7 @@ const bind = <T>(f: Function, dom?: T | undefined): T => {
   curNewDerives = [];
   let newDom = runAndCaptureDependencies(f, deps, dom);
 
-  newDom = ((newDom ?? _document) as Node).nodeType
+  newDom = ((newDom ?? document) as Node).nodeType
     ? newDom
     : new Text(newDom as string | undefined);
 
@@ -468,8 +462,8 @@ const tag = (ns: string | null, name: string, ...args: any): Element => {
     protoOf(args[0] ?? 0) === objProto ? args : [{}, ...args];
 
   const dom: Element | HTMLElement = ns
-    ? _document.createElementNS(ns, name)
-    : _document.createElement(name);
+    ? document.createElementNS(ns, name)
+    : document.createElement(name);
 
   for (let [k, v] of _object.entries(props)) {
     const getDesc: PropertyDescriptorSearchFn<any> = (proto: any) =>

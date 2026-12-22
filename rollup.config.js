@@ -23,10 +23,33 @@ const banner = `/*!
  * https://introjs.com
  *
  * Date: ${new Date().toUTCString()}
+ *
+ * Includes Floating UI (https://floating-ui.com)
+ * Copyright (c) 2021-present Floating UI contributors, MIT License
  */
 `;
 
 const extensions = ['.ts', '.js'];
+
+// Floating UI is bundled into intro.js, so the published types must not
+// import it: users don't have @floating-ui/core installed. Only floating.ts
+// imports it, and no public type refers to that file, so its .d.ts is left out.
+// Any other .d.ts that still points at Floating UI fails the build.
+const floatingTypes = 'src/packages/tooltip/floating.d.ts';
+const dropFloatingTypes = () => ({
+  name: 'drop-floating-types',
+  generateBundle(_, bundle) {
+    delete bundle[floatingTypes];
+    for (const [fileName, file] of Object.entries(bundle)) {
+      if (
+        fileName.endsWith('.d.ts') &&
+        /["']@floating-ui\/|["']\.\.?\/(?:[^"']*\/)?floating["']/.test(file.source)
+      ) {
+        this.error(`${fileName} refers to Floating UI, which is not published`);
+      }
+    }
+  },
+});
 
 const jsPlugins = [
   commonjs(),
@@ -116,6 +139,7 @@ export default [
         emitDeclarationOnly: true,
         declaration: true,
       }),
+      dropFloatingTypes(),
       ...jsPlugins,
     ]
   }
