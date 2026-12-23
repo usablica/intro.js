@@ -69,10 +69,12 @@ export default async function onKeyDown(tour: Tour, e: KeyboardEvent) {
   } else if (code === "Enter" || code === "NumpadEnter" || code === 13) {
     //srcElement === ie
     const target = (e.target || e.srcElement) as HTMLElement;
-    if (target && target.className.match(previousButtonClassName)) {
+    // classList rather than className: the className of an SVG element is
+    // an SVGAnimatedString, which has no match()
+    if (target && target.classList?.contains(previousButtonClassName)) {
       //user hit enter while focusing on previous button
       await previousStep(tour);
-    } else if (target && target.className.match(skipButtonClassName)) {
+    } else if (target && target.classList?.contains(skipButtonClassName)) {
       // user hit enter while focusing on skip button
       const continueSkip = await tour
         .callback("skip")
