@@ -304,4 +304,30 @@ describe("onKeyDown", () => {
       expect(mockTour.getCurrentStep()).toBe(steps.length - 1);
     });
   });
+
+  describe("Enter key on a focused SVG element", () => {
+    test("should move to the next step", async () => {
+      // Arrange
+      const mockTour = getMockTour();
+      mockTour.setSteps(getMockSteps());
+      await mockTour.setCurrentStep(0);
+
+      // an SVG element's className is an SVGAnimatedString, not a string
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "chart");
+      svg.setAttribute("tabindex", "0");
+      document.body.appendChild(svg);
+
+      const event = createKeyDownEvent("Enter");
+      Object.defineProperty(event, "target", { value: svg });
+
+      // Act
+      await onKeyDown(mockTour, event);
+
+      // Assert
+      expect(mockTour.getCurrentStep()).toBe(1);
+
+      svg.remove();
+    });
+  });
 });
